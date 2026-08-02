@@ -1,21 +1,3 @@
-export interface City {
-  id: number;
-  name: string;
-  latitude: number;
-  longitude: number;
-  country?: string;
-}
-
-export interface Settings {
-  unit: "celsius" | "fahrenheit";
-}
-
-export interface Config {
-  defaultCityId: number | null;
-  cities: City[];
-  settings: Settings;
-}
-
 export interface WeatherData {
   temperature: number;
   weatherCode: number;

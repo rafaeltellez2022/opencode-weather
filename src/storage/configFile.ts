@@ -1,6 +1,6 @@
 import { join } from "path";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "fs";
-import type { Config } from "./types";
+import type { Config } from "../types/Config";
 
 function getConfigPath(): string {
   const home = process.env.HOME || process.env.USERPROFILE || "";
@@ -15,7 +15,7 @@ function ensureConfigDir(): void {
   }
 }
 
-export function loadConfig(): Config {
+export function readConfig(): Config {
   ensureConfigDir();
   const path = getConfigPath();
   const emptyConfig: Config = {
@@ -25,7 +25,7 @@ export function loadConfig(): Config {
   };
 
   if (!existsSync(path)) {
-    saveConfig(emptyConfig);
+    writeConfig(emptyConfig);
     return emptyConfig;
   }
 
@@ -42,7 +42,7 @@ export function loadConfig(): Config {
   }
 }
 
-export function saveConfig(config: Config): void {
+export function writeConfig(config: Config): void {
   ensureConfigDir();
   const path = getConfigPath();
   writeFileSync(path, JSON.stringify(config, null, 2), "utf-8");
