@@ -1,6 +1,7 @@
 import { select } from "@inquirer/prompts";
 import { loadConfig } from "./src/config";
 import { printBanner } from "./src/menu";
+import { cError } from "./src/colors";
 import {
   actionDefaultCity,
   actionAllCities,
@@ -58,10 +59,8 @@ async function main() {
         console.log("\n  Hasta luego! \uD83D\uDC4B\n");
         process.exit(0);
       }
-      console.error(`\n  Error: ${error?.message ?? error}\n`);
+      console.error(cError(`\n  Error: ${error?.message ?? error}\n`));
     }
-
-    await new Promise((r) => setTimeout(r, 500));
   }
 }
 

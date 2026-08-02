@@ -2,6 +2,8 @@ import { select, input, confirm } from "@inquirer/prompts";
 import type { Config, City } from "./types";
 import { saveConfig } from "./config";
 import { geocode, getForecast, weatherCodeToText, weatherIcon } from "./api";
+import { pause } from "./menu";
+import { cTemp, cError, cOk, cDim } from "./colors";
 
 function nextId(config: Config): number {
   if (config.cities.length === 0) return 1;
@@ -12,16 +14,19 @@ export async function actionDefaultCity(config: Config): Promise<Config> {
   const city = config.cities.find((c) => c.id === config.defaultCityId);
 
   if (!city) {
-    console.log("\n  No hay ciudad por defecto configurada.\n");
+    console.log(cError("\n  No hay ciudad por defecto configurada.\n"));
     const go = await confirm({
       message: "Deseas buscar y agregar una ciudad ahora?",
       default: true,
     });
     if (go) return actionAddCity(config);
+    await pause();
     return config;
   }
 
-  return await showCityWeather(city, config);
+  const result = await showCityWeather(city, config);
+  await pause();
+  return result;
 }
 
 export async function actionAllCities(config: Config): Promise<Config> {
@@ -44,13 +49,14 @@ export async function actionAllCities(config: Config): Promise<Config> {
       const desc = weatherCodeToText(weather.weatherCode);
       const defaultMark = city.id === config.defaultCityId ? " (default)" : "";
       console.log(
-        `  ${icon} ${city.name}${defaultMark}: ${weather.temperature}${unitSymbol} - ${desc}`
+        `  ${icon} ${city.name}${defaultMark}: ${cTemp(`${weather.temperature}${unitSymbol}`)} - ${desc}`
       );
     } catch {
-      console.log(`  \u274C ${city.name}: Error al obtener clima`);
+      console.log(cError(`  \u274C ${city.name}: Error al obtener clima`));
     }
   }
   console.log("");
+  await pause();
   return config;
 }
 
@@ -115,7 +121,7 @@ export async function actionAddCity(config: Config): Promise<Config> {
   }
 
   saveConfig(config);
-  console.log(`\n  \u2705 ${label} agregada correctamente.\n`);
+  console.log(cOk(`\n  \u2705 ${label} agregada correctamente.\n`));
   return config;
 }
 
@@ -152,7 +158,7 @@ export async function actionRemoveCity(config: Config): Promise<Config> {
   }
 
   saveConfig(config);
-  console.log(`\n  \u2705 ${label} eliminada.\n`);
+  console.log(cOk(`\n  \u2705 ${label} eliminada.\n`));
   return config;
 }
 
@@ -176,7 +182,7 @@ export async function actionSetDefault(config: Config): Promise<Config> {
   saveConfig(config);
 
   const city = config.cities.find((c) => c.id === cityId);
-  console.log(`\n  \u2705 ${city?.name} es ahora la ciudad default.\n`);
+  console.log(cOk(`\n  \u2705 ${city?.name} es ahora la ciudad default.\n`));
   return config;
 }
 
@@ -193,7 +199,7 @@ export async function actionSettings(config: Config): Promise<Config> {
 
   config.settings.unit = newUnit;
   saveConfig(config);
-  console.log(`\n  \u2705 Unidad cambiada a ${symbol}.\n`);
+  console.log(cOk(`\n  \u2705 Unidad cambiada a ${symbol}.\n`));
   return config;
 }
 
@@ -211,8 +217,8 @@ async function showCityWeather(city: City, config: Config): Promise<Config> {
 
     console.log("\n");
     console.log(`  ${icon}  ${city.name}${city.country ? ", " + city.country : ""}`);
-    console.log(`  ─────────────────────────────────`);
-    console.log(`  Temperatura:   ${weather.temperature}${unitSymbol}`);
+    console.log(`  ${cDim("─".repeat(33))}`);
+    console.log(`  Temperatura:   ${cTemp(`${weather.temperature}${unitSymbol}`)}`);
     console.log(`  Condici\u00F3n:     ${desc}`);
     console.log(`  Viento:        ${weather.windSpeed} km/h`);
     if (weather.humidity !== undefined) {
@@ -220,7 +226,7 @@ async function showCityWeather(city: City, config: Config): Promise<Config> {
     }
     console.log("");
   } catch {
-    console.log(`\n  \u274C Error al obtener el clima de ${city.name}.\n`);
+    console.log(cError(`\n  \u274C Error al obtener el clima de ${city.name}.\n`));
   }
 
   return config;

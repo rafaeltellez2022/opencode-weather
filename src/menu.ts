@@ -1,4 +1,6 @@
+import { input } from "@inquirer/prompts";
 import type { Config } from "./types";
+import { cMenu, cHeader } from "./colors";
 
 const LINE = "\u2550".repeat(38);
 
@@ -8,15 +10,13 @@ export function printBanner(config: Config): void {
 
   console.clear();
   console.log("");
-  console.log(`  ${LINE}`);
-  console.log("           WEATHER CLI");
-  console.log(`  ${LINE}`);
-  console.log(`  1. Clima de ciudad default`);
-  console.log(`  2. Clima de todas las ciudades (${cityCount})`);
-  console.log(`  3. Buscar y agregar ciudad`);
-  console.log(`  4. Eliminar ciudad`);
-  console.log(`  5. Establecer ciudad default`);
-  console.log(`  8. Ajustes (${unitSymbol})`);
-  console.log(`  9. Salir`);
-  console.log(`  ${LINE}`);
+  console.log(`  ${cMenu(LINE)}`);
+  console.log(cHeader("           WEATHER CLI"));
+  console.log(`  ${cMenu(LINE)}`);
+  console.log(cMenu(`  Ciudades: ${cityCount} | Unidad: ${unitSymbol}`));
+  console.log(`  ${cMenu(LINE)}`);
+}
+
+export async function pause(): Promise<void> {
+  await input({ message: "Presiona Enter para continuar..." });
 }

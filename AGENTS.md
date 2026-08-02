@@ -11,11 +11,23 @@
 ```bash
 bun install        # install dependencies
 bun run index.ts   # run the app
+bun run build      # compile a standalone binary (./weather)
 ```
 
 ## Project Status
 
-Early stage. Single `index.ts` file. No tests, linter config, or build pipeline yet.
+Working CLI app with a modular structure:
+
+- `index.ts` — main loop and command menu (`@inquirer/prompts`).
+- `src/config.ts` — config persistence at `~/.config/weather-cli/config.json`.
+- `src/api.ts` — OpenMeteo geocoding + forecast client.
+- `src/menu.ts` — banner header and pause helper.
+- `src/actions.ts` — six commands (default/all cities, add, remove, set default, settings).
+- `src/colors.ts` — ANSI color helpers via `picocolors`.
+
+Dependencies: `@inquirer/prompts`, `picocolors`.
+
+No tests or linter config yet.
 
 ## External APIs
 
