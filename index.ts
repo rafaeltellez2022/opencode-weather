@@ -5,6 +5,7 @@ import { cError } from "./src/colors";
 import {
   actionDefaultCity,
   actionAllCities,
+  actionForecast7,
   actionAddCity,
   actionRemoveCity,
   actionSetDefault,
@@ -25,8 +26,9 @@ async function main() {
         { name: "3. Buscar y agregar ciudad", value: "3" },
         { name: "4. Eliminar ciudad", value: "4" },
         { name: "5. Establecer ciudad default", value: "5" },
-        { name: "8. Ajustes", value: "8" },
-        { name: "9. Salir", value: "9" },
+        { name: "6. Pron\u00F3stico 7 d\u00EDas", value: "6" },
+        { name: "7. Ajustes", value: "8" },
+        { name: "8. Salir", value: "9" },
       ],
     });
 
@@ -46,6 +48,9 @@ async function main() {
           break;
         case "5":
           config = await actionSetDefault(config);
+          break;
+        case "6":
+          config = await actionForecast7(config);
           break;
         case "8":
           config = await actionSettings(config);

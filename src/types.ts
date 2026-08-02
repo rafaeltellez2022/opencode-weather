@@ -22,4 +22,13 @@ export interface WeatherData {
   windSpeed: number;
   humidity?: number;
   feelsLike?: number;
+  daily?: DailyForecast[];
+}
+
+export interface DailyForecast {
+  date: string;
+  weatherCode: number;
+  tempMax: number;
+  tempMin: number;
+  precipProb: number;
 }

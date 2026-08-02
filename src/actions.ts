@@ -60,6 +60,77 @@ export async function actionAllCities(config: Config): Promise<Config> {
   return config;
 }
 
+export async function actionForecast7(config: Config): Promise<Config> {
+  if (config.cities.length === 0) {
+    console.log("\n  No hay ciudades registradas.\n");
+    return config;
+  }
+
+  const defaultCity = config.cities.find((c) => c.id === config.defaultCityId);
+
+  let city: City;
+  if (defaultCity) {
+    const useDefault = await confirm({
+      message: `Usar ciudad default (${defaultCity.name})?`,
+      default: true,
+    });
+    city = useDefault ? defaultCity : await selectCity(config);
+  } else {
+    city = await selectCity(config);
+  }
+
+  const unitSymbol = config.settings.unit === "celsius" ? "\u00B0C" : "\u00B0F";
+
+  try {
+    const weather = await getForecast(
+      city.latitude,
+      city.longitude,
+      config.settings.unit
+    );
+
+    if (!weather.daily || weather.daily.length === 0) {
+      console.log(
+        cError(`\n  \u274C No se pudo obtener el pron\u00F3stico de ${city.name}.\n`)
+      );
+      await pause();
+      return config;
+    }
+
+    const label = city.country ? `${city.name}, ${city.country}` : city.name;
+    console.log("\n");
+    console.log(`  \uD83D\uDCC5  Pron\u00F3stico 7 d\u00EDas: ${label}`);
+    console.log(`  ${cDim("\u2500".repeat(52))}`);
+
+    for (const day of weather.daily) {
+      const icon = weatherIcon(day.weatherCode);
+      const desc = weatherCodeToText(day.weatherCode);
+      console.log(
+        `  ${day.date}  ${icon} ${desc}  ${cTemp(`${day.tempMin}${unitSymbol}`)} / ${cTemp(`${day.tempMax}${unitSymbol}`)}  \u2614 ${day.precipProb}%`
+      );
+    }
+    console.log("");
+  } catch {
+    console.log(cError(`\n  \u274C Error al obtener el pron\u00F3stico de ${city.name}.\n`));
+  }
+
+  await pause();
+  return config;
+}
+
+async function selectCity(config: Config): Promise<City> {
+  const choices = config.cities.map((c) => ({
+    name: c.country ? `${c.name}, ${c.country}` : c.name,
+    value: c.id,
+  }));
+
+  const cityId = await select({
+    message: "Selecciona la ciudad:",
+    choices,
+  });
+
+  return config.cities.find((c) => c.id === cityId)!;
+}
+
 export async function actionAddCity(config: Config): Promise<Config> {
   const name = await input({
     message: "Nombre de la ciudad:",
